@@ -61,7 +61,7 @@ server copy is removed or updated by hand.
 | `recipes.<id>.name` | Yes | Display name of the food item. A crafted food is tagged with its recipe's `<id>` and recognised by that tag, so the name can be changed without stranding foods already crafted; changing the `<id>` does strand them. Foods crafted before the tag existed are matched on this name, case-insensitively, together with the recipe's skin, so for those the name should stay unique and unchanged. |
 | `recipes.<id>.recipe` | Yes | 3×3 crafting grid pattern, as a list of exactly 3 strings. A space means "empty slot". |
 | `recipes.<id>.symbols` | Yes | Maps single pattern characters to Bukkit material names (for example `W: "WHEAT"`). A name is matched in any case, and may carry the `minecraft:` prefix the game shows, so `wheat` and `minecraft:wheat` also name `WHEAT`. A `.` cannot be a symbol: it separates the levels of a YAML path here, so the entry is dropped when the file is read. |
-| `recipes.<id>.hungerDecrease` | No | Duration, in ticks, of the Saturation potion effect applied after the food is eaten. Must be a positive whole number. Defaults to `1` when omitted; a value that is not a number (such as `lots`, or a quoted `"5"`) or is `0` or less is logged as an error at startup and replaced with `1`, and the recipe still loads. |
+| `recipes.<id>.hungerDecrease` | No | Duration, in ticks, of the Saturation potion effect applied after the food is eaten. Must be a positive whole number. Defaults to `1` when omitted; a value that is not a number (such as `lots`, or a quoted `"5"`) or is `0` or less is logged as an error at startup and replaced with `1`, and the recipe still loads. A decimal is cut down to a whole number (`2.5` gives `2`). |
 | `recipes.<id>.afterEatItem` | No | Bukkit material returned to the player after eating (for example `BOWL`), matched in the same way as a `symbols` material. No item is returned when omitted. |
 | `recipes.<id>.textureBase64` | No | Base64-encoded skin texture used for the custom player-head item. |
 
@@ -86,9 +86,12 @@ skipped when:
 - its pattern uses a character the `symbols` section does not declare, or declares a symbol
   the pattern never uses.
 
-Two other values are tolerated rather than skipping the recipe, because neither prevents it
-from being crafted:
+Three other values are tolerated rather than skipping the recipe, because none of them
+prevents it from being crafted:
 
+- a `hungerDecrease` that is not a number, or is `0` or less, is logged, and the recipe loads
+  with a Saturation duration of `1` tick. A decimal is cut down to a whole number without a
+  log line, so `2.5` gives `2`, while `0.5` becomes `0` and is logged and replaced with `1`;
 - an `afterEatItem` naming a material Bukkit does not recognise, or one with no item form, is
   logged, and the recipe loads with no after-eat behaviour;
 - a `textureBase64` value that is absent or shorter than 20 characters is not logged, and the
