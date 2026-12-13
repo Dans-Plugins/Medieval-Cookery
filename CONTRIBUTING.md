@@ -49,6 +49,8 @@ id (its key under `recipes:`) may contain only lowercase letters, digits, `/`, `
 - `hungerDecrease` — duration in ticks of the Saturation effect applied after eating
 - `textureBase64` — custom item texture (optional)
 - `afterEatItem` — material returned to the player after eating (optional)
+- `textureBase64` — skin texture of the player head the food is shown as (optional; every
+  bundled recipe sets one, and without it the food is a default-skinned head)
 
 See [CONFIG.md](CONFIG.md) for how each field is read and what happens when one is
 missing or invalid. `RecipesResourceTest` checks the bundled file against this schema, so
